@@ -28,7 +28,8 @@ jobs:
         env: { KEY: '${{ secrets.MVP_SRC_KEY }}' }
         run: |
           # SDL2 itself (MSYS2's SDL2 is now sdl2-compat, which needs SDL3.dll beside it)
-          curl -sL -o sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
+          set -x
+          curl -fL -o sdl.tgz https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz
           tar xzf sdl.tgz && SDLP="$(cygpath -m "$PWD/SDL2-2.30.9/x86_64-w64-mingw32")"
           cp "SDL2-2.30.9/x86_64-w64-mingw32/bin/SDL2.dll" /ucrt64/bin/SDL2.dll
           mkdir src && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in build-src/src.tar.xz.enc | xz -d | tar x -C src
