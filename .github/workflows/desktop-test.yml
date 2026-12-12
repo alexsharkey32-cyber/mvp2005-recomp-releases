@@ -35,7 +35,6 @@ jobs:
           mkdir src && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in build-src/src.tar.xz.enc | xz -d | tar x -C src
           cd src
           cmake -S . -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$SDLP" -DSDL2_DIR="$SDLP/lib/cmake/SDL2" -DMVP_FEATURES_URL="$FEATURES_URL" > cfg.log 2>&1 || { tail -25 cfg.log; exit 1; }
-          grep -i "sdl" cfg.log | head -5
           cmake --build out --parallel -- -k 0 > build.log 2>&1 || { grep -E "error|undefined reference" build.log | head -40; tail -8 build.log; exit 1; }
           bash tools/release/package_windows.sh out/mvp2005.exe ../dist
           ls -la ../dist; unzip -l ../dist/*.zip | grep -i "\.dll" 
