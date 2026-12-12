@@ -1,18 +1,16 @@
-## Rosters apply right away
+## Controllers: your layout, your buttons
+- **Settings > Controls > Controller layout:** Auto, Xbox, PlayStation or Nintendo. On Nintendo-style controllers (A on the right, B at the bottom, like many phone controllers) choose **Nintendo** and the buttons follow the diamond: bottom = home and swing, right = first, top = second, left = third.
+- **Every button can be remapped:** pick the controller button for each PS2 button. Taking one another button uses swaps the two; **Default buttons** puts everything back.
+- Menus follow your mapping, and the button hints show your controller's own labels.
 
-- **No more restarting by hand.** Choosing a season, Today's rosters or My League from the in-game menu now reloads the game by itself with the new rosters.
-- Installing packs from the in-game Features screen turns the first menu tile into **Apply now**, which reloads the game with them.
-- Choosing the season that's already loaded just says so instead of reloading.
-
-## Android (early build)
-
-- **Features download now works.** The Features screen used to say "No features available": the Android build had no address for the features list.
-- **Fixed a crash when choosing a season.** Picking 2026 or 2005 in Leagues & Eras could close the game and drop you back at the setup screen.
-- The APK is under **Assets**. Android is still early: if something goes wrong, use "Send the last game log" on the setup screen.
+## Android: smoother
+- **Vulkan** is now used by default, so the game's graphics run on their own core beside the game. If a phone can't run it, the game switches to OpenGL ES by itself (also in Settings > Graphics > Graphics API).
+- 90 and 120 Hz phones switch to their 60 Hz mode while playing, so every frame is shown for the same time.
+- The game runs on the phone's fast cores at a higher priority.
+- If something looks wrong, switch Graphics API to OpenGL ES and send us your game log ("Send the last game log" on the setup screen).
 
 ## Updating
-
-- **From v1.4.2 or later:** choose **Install** in the launcher when v1.6.2 appears, then **Restart**.
+- **From v1.4.2 or later:** choose **Install** in the launcher when v1.6.3 appears, then **Restart**.
 - **From v1.4.1 or earlier:** download the package for your system under **Assets** and extract it.
 
 Your disc, saves, settings and installed packs stay where they are.

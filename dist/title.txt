@@ -1,1 +1,1 @@
-Rosters apply without restarting, Android features and crash fixes
+Controller layouts and remapping, smoother Android with Vulkan
