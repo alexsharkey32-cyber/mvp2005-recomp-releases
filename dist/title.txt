@@ -1,1 +1,1 @@
-Controller layouts and remapping, smoother Android with Vulkan
+Quick settings, press-to-bind, settings search, a new Android touch pad and a Vulkan shader cache
