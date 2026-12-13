@@ -1,5 +1,4 @@
-# Working data for the roster / era overhaul: today's MLB rosters, the Lahman database, the Chadwick register and the
-# players' headshots. Encrypted with MVP_SRC_KEY into the private work-data draft (nothing here is published).
+# Working data for the roster / era overhaul (round 2): the face detectors OpenCV ships, for the private tools.
 name: data-fetch
 on:
   push:
@@ -9,38 +8,15 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 30
     env: { GH_TOKEN: '${{ github.token }}', KEY: '${{ secrets.MVP_SRC_KEY }}' }
     steps:
       - uses: actions/checkout@v4
-      - name: Tools
+      - name: Cascades
         run: |
-          mkdir -p src out/rosters out/lahman out/heads/96 out/heads/213
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in src.tar.xz.enc | xz -d | tar xf - -C src
-      - name: Today's rosters
-        run: |
-          ROSTER_DATE=$(date +%m/%d/%Y) FARM_DATE=09/21/2026 python3 src/tools/fetch_mlb_data.py 2026 out/rosters 2>&1 | tail -5
-          ls -la out/rosters
-      - name: Lahman and the register
-        run: |
-          python3 -m pip install --break-system-packages rdata pandas 2>&1 | tail -2
-          python3 -c "import rdata; print('rdata', rdata.__version__)"
-          python3 get_lahman.py out/lahman 2>&1 | tail -8
-          curl -sSL --retry 3 -o reg.zip https://github.com/chadwickbureau/register/archive/refs/heads/master.zip && unzip -q reg.zip -d reg
-          mkdir -p out/register && cp reg/*/data/people-*.csv out/register/
-          python3 era_ids.py out/lahman out/register && cp map_era.txt out/
-      - name: Headshots
-        run: |
-          grep -h '^R|' out/rosters/mvp_statsapi_2026.txt | cut -d'|' -f6 | sort -u > ids_now.txt
-          sort -u ids_now.txt ids_era.txt | comm -23 - <(sort -u ids.txt) > fetch.txt; wc -l ids_now.txt ids_era.txt fetch.txt
-          fetch() { id=$1
-            curl -sfL --retry 3 -o out/heads/96/$id.jpg  "https://img.mlbstatic.com/mlb-photos/image/upload/w_96,q_auto:best/v1/people/$id/headshot/67/current" || rm -f out/heads/96/$id.jpg
-            curl -sfL --retry 3 -o out/heads/213/$id.jpg "https://img.mlbstatic.com/mlb-photos/image/upload/w_213,q_auto:best/v1/people/$id/headshot/67/current" || rm -f out/heads/213/$id.jpg; }
-          export -f fetch
-          xargs -P 16 -n 1 bash -c 'fetch "$0"' < fetch.txt
-          ls out/heads/213 | wc -l; du -sh out
-      - name: Keep (encrypted)
-        run: |
-          tar cf - out | xz -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:KEY -out data.tar.enc
-          ls -la data.tar.enc
-          gh release upload work-data data.tar.enc --repo "$GITHUB_REPOSITORY" --clobber
+          mkdir -p cv
+          for f in haarcascade_frontalface_default haarcascade_eye haarcascade_frontalface_alt2 haarcascade_profileface haarcascade_smile; do
+            curl -sSfL -o cv/$f.xml https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/$f.xml; done
+          ls -la cv
+          tar cf - cv | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:KEY -out cv.tar.enc
+          gh release upload work-data cv.tar.enc --repo "$GITHUB_REPOSITORY" --clobber
