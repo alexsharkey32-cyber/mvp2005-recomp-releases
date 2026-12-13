@@ -23,7 +23,9 @@ jobs:
           ls -la out/rosters
       - name: Lahman and the register
         run: |
-          python3 get_lahman.py out/lahman 2>&1 | tail -3
+          python3 -m pip install --break-system-packages rdata pandas 2>&1 | tail -2
+          python3 -c "import rdata; print('rdata', rdata.__version__)"
+          python3 get_lahman.py out/lahman 2>&1 | tail -8
           curl -sSL --retry 3 -o reg.zip https://github.com/chadwickbureau/register/archive/refs/heads/master.zip && unzip -q reg.zip -d reg
           mkdir -p out/register && cp reg/*/data/people-*.csv out/register/
           python3 era_ids.py out/lahman out/register && cp map_era.txt out/

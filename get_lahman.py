@@ -11,7 +11,6 @@ if not have():
     idx = urllib.request.urlopen('https://cran.r-project.org/web/packages/Lahman/index.html').read().decode()
     ver = re.search(r'Version:</td>\s*<td>([^<]+)<', idx).group(1)
     data = urllib.request.urlopen('https://cran.r-project.org/src/contrib/Lahman_%s.tar.gz' % ver).read()
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'rdata', 'pandas'])
     import rdata
     t = tarfile.open(fileobj=io.BytesIO(data))
     for m in t.getmembers():
