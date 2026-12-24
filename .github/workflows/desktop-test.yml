@@ -60,9 +60,9 @@ jobs:
           MVP_HOME=$PWD/ops src/out/mvp2005 --ops-check
           MVP_VU1DUMP=$PWD/vu.bin MVP_HOME=$PWD/ops src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
           grep -q "checksum 98ad156494a1a343" vu.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'vu-${{ matrix.cxx }}', path: vu.bin }
+      - name: Where they differ
+        if: failure()
+        run: xz -dc src/testdata/vu_small.ref.xz > pc.bin; python3 src/tools/tests/vu_compare.py pc.bin vu.bin
   linux:
     runs-on: ubuntu-22.04
     steps:
