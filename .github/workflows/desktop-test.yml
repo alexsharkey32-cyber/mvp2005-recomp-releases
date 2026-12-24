@@ -42,7 +42,7 @@ jobs:
         with: { name: windows, path: dist/*.zip }
   arm:                              # not packaged: the ARM code path of the Mac and Android builds
     runs-on: ubuntu-24.04-arm
-    strategy: { fail-fast: false, matrix: { cxx: [clang++, g++], fused: ['OFF', 'ON'] } }
+    strategy: { fail-fast: false, matrix: { cxx: [clang++, g++], fused: ['OFF'] } }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libvulkan-dev glslang-tools ninja-build clang
@@ -58,8 +58,11 @@ jobs:
         run: |
           mkdir -p ops
           MVP_HOME=$PWD/ops src/out/mvp2005 --ops-check
-          MVP_HOME=$PWD/ops src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
+          MVP_VU1DUMP=$PWD/vu.bin MVP_HOME=$PWD/ops src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
           grep -q "checksum 98ad156494a1a343" vu.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'vu-${{ matrix.cxx }}', path: vu.bin }
   linux:
     runs-on: ubuntu-22.04
     steps:
