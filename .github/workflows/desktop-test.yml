@@ -40,6 +40,26 @@ jobs:
           ls -la ../dist; unzip -l ../dist/*.zip | grep -i "\.dll" 
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: dist/*.zip }
+  arm:                              # not packaged: the ARM code path of the Mac and Android builds
+    runs-on: ubuntu-24.04-arm
+    strategy: { fail-fast: false, matrix: { cxx: [clang++, g++], fused: ['OFF', 'ON'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libvulkan-dev glslang-tools ninja-build clang
+      - name: Build the game
+        env: { KEY: '${{ secrets.MVP_SRC_KEY }}' }
+        run: |
+          mkdir src && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEY -in build-src/src.tar.xz.enc | xz -d | tar x -C src
+          cd src
+          cmake -S . -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DMVP_FUSED=${{ matrix.fused }} -DMVP_GEN_OPT=-O1 > cfg.log 2>&1 || { tail -25 cfg.log; exit 1; }
+          cmake --build out --parallel -- -k 0 > build.log 2>&1 || { grep -E "error|undefined reference" build.log | head -40; tail -8 build.log; exit 1; }
+      - name: The same results as a PC
+        timeout-minutes: 5
+        run: |
+          mkdir -p ops
+          MVP_HOME=$PWD/ops src/out/mvp2005 --ops-check
+          MVP_HOME=$PWD/ops src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
+          grep -q "checksum 98ad156494a1a343" vu.txt
   linux:
     runs-on: ubuntu-22.04
     steps:
