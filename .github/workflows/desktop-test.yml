@@ -58,8 +58,9 @@ jobs:
         continue-on-error: true
         run: |
           uname -m
-          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check; echo "ops exit $?"
-          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench src/testdata/vu_small.rec 5 2>&1 | tail -1
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
+          grep -q "checksum 98ad156494a1a343" vu.txt
       - name: Self-test of the renderer and the window (software Vulkan, validation layers)
         timeout-minutes: 8
         run: |
@@ -102,8 +103,9 @@ jobs:
         continue-on-error: true
         run: |
           uname -m
-          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check; echo "ops exit $?"
-          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench src/testdata/vu_small.rec 5 2>&1 | tail -1
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench $PWD/src/testdata/vu_small.rec 5 2>&1 | tail -1 | tee vu.txt
+          grep -q "checksum 98ad156494a1a343" vu.txt
       - name: Self-test of the packaged app
         timeout-minutes: 6
         continue-on-error: true
