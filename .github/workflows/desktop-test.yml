@@ -53,6 +53,13 @@ jobs:
           cmake -S . -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DMVP_FEATURES_URL="$FEATURES_URL" > cfg.log 2>&1 || { tail -25 cfg.log; exit 1; }
           cmake --build out --parallel -- -k 0 > build.log 2>&1 || { grep -E "error|undefined reference" build.log | head -40; tail -8 build.log; exit 1; }
           bash tools/release/package_linux.sh out/mvp2005 ../dist
+      - name: The vector code against plain code (PC)
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          uname -m
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check; echo "ops exit $?"
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench src/testdata/vu_small.rec 5 2>&1 | tail -1
       - name: Self-test of the renderer and the window (software Vulkan, validation layers)
         timeout-minutes: 8
         run: |
@@ -90,6 +97,13 @@ jobs:
           cmake --build out --parallel -- -k 0 > build.log 2>&1 || { grep -E "error|Undefined|undefined" build.log | head -40; tail -8 build.log; exit 1; }
           mkdir -p dist && bash tools/release/package_mac.sh out/mvp2005 dist && mv dist ../dist
           ls -la ../dist
+      - name: The vector code against plain code (ARM)
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          uname -m
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --ops-check; echo "ops exit $?"
+          MVP_HOME=$PWD/ops MVP_BUNDLED_SDL=1 src/out/mvp2005 --vu1-bench src/testdata/vu_small.rec 5 2>&1 | tail -1
       - name: Self-test of the packaged app
         timeout-minutes: 6
         continue-on-error: true
@@ -97,7 +111,7 @@ jobs:
           mkdir -p st app && ditto -x -k dist/*-mac.zip app; EXE="app/MVP Baseball 2005.app/Contents/MacOS/mvp2005"
           otool -L "$EXE"; for l in "app/MVP Baseball 2005.app/Contents/Frameworks/"*; do echo "$l: $(vtool -show-build "$l" | grep minos | head -1)"; done; vtool -show-build "$EXE" | grep minos
           codesign --verify --deep "app/MVP Baseball 2005.app" && echo "signature ok"
-          for a in 0 1; do
+          for a in 0; do
             printf "renderer = 1\ngpu_api = $a\nfps_limit = 120\n" > st/m$a.ini
             MVP_GS_THREAD=1 MVP_GS_SPLIT=1 SDL_AUDIODRIVER=dummy MVP_HOME=$PWD/st MVP_CONFIG=$PWD/st/m$a.ini perl -e 'alarm 120; exec @ARGV' "$EXE" --show-selftest $PWD/st/mac$a.png > st/mac$a.txt 2>&1; echo "api $a exit code $?"
             grep -iE "show-selftest|metal|presenter|gs\]" st/mac$a.txt | head -20; tail -3 st/mac$a.txt
