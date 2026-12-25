@@ -1,1 +1,1 @@
-Quick settings, press-to-bind, settings search, a new Android touch pad and a Vulkan shader cache
+Much faster, smoother, and gameplay above 60 fps (beta)
