@@ -1,8 +1,8 @@
 # MVP Baseball 2005 Recomp
 
-A native PC, Mac and Linux version of **MVP Baseball 2005** (PlayStation 2). This isn't an emulator: the game's
+A native PC, Mac, Linux and Android version of **MVP Baseball 2005** (PlayStation 2). This isn't an emulator: the game's
 own code was translated ("statically recompiled") from the PS2 program into C++ and runs directly on your
-computer, with modern graphics on top: up to 6x resolution, widescreen and ultrawide, high frame rates and an HD
+device, with modern graphics on top: up to 6x resolution, widescreen and ultrawide, high frame rates and an HD
 texture pack.
 
 **You need your own copy of the game.** Only the USA disc works (NTSC-U, **SLUS-21135**), as a 1:1 `.iso`. No
@@ -16,9 +16,11 @@ game code or data from EA is in the downloads below; the game reads everything f
    | Mac (Apple Silicon) | `MVPBaseball2005-…-mac.zip` | macOS 11 or later |
    | Windows (beta) | `MVPBaseball2005-…-windows.zip` | Windows 10 (1803) or later, 64-bit |
    | Linux (beta) | `MVPBaseball2005-…-linux-x64.tar.gz` | 64-bit, a 2022 or newer distribution |
+   | Android phone or handheld (beta) | `MVPBaseball2005-…-android-arm64.apk` | 64-bit ARM |
 2. Unzip it and start **MVP Baseball 2005**.
-   - Mac: the first time, right-click the app and choose **Open** (it isn't signed by Apple).
+   - Mac: the app isn't signed by Apple. On macOS 15 or later, try to open it once, then choose **Open Anyway** under System Settings > Privacy & Security. On older versions, right-click it and choose **Open**.
    - Windows: unzip somewhere you can write to (not Program Files). If SmartScreen warns, choose **More info > Run anyway**.
+   - Android: open the APK and allow the install when asked.
 3. Choose your USA disc image or drag the `.iso` onto the setup window. Convert `.chd` or `.cso` images back to `.iso` first. Once it is verified, select **Play now** to start with the original 2005 rosters. To install rosters, portraits, or HD textures, select **Optional packs** to preview each pack and check its download size and available disk space. You can also add them later from **Disc & Features**.
 
 ### Updates
@@ -36,6 +38,7 @@ game code or data from EA is in the downloads below; the game reads everything f
 - Widescreen through EA's hidden 16:9 mode, plus 16:10, 21:9, 32:9 and "match my display", with an optional
   16:9-shaped HUD on ultrawide screens
 - Frame rates from 30 to 360 fps (or match your monitor) with real-time game speed, so 120 fps is smoother, not faster
+- Gameplay above 60 fps (beta, off by default): real motion in every frame at your display's rate
 - Graphics presets from Original (as on PS2) to Remastered; Metal, Vulkan or OpenGL
 - Borderless or exclusive fullscreen, monitor choice, VSync, FPS counter
 - A launcher with your home team's ballpark, leagues and eras, and every setting with a live preview
